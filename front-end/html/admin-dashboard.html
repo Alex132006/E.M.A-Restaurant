@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Administration des commandes, réservations, produits et messages E.M.A Restaurant.">
+  <title>Administration | E.M.A Restaurant</title>
+  <link rel="stylesheet" href="/front-end/css/admin-dashboard.css">
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="/index.html">E.M.A <span>ADMINISTRATION</span></a>
+    <nav aria-label="Administration">
+      <a href="#orders">Commandes</a>
+      <a href="#reservations">Réservations</a>
+      <a href="#products">Produits</a>
+      <a href="#messages">Messages</a>
+      <a href="#employees">Équipe</a>
+      <a href="/front-end/html/admin-notifications.html">Notifications</a>
+      <a href="/front-end/html/kitchen-dashboard.html">Espace cuisine</a>
+    </nav>
+    <button id="logout" type="button" hidden>Déconnexion</button>
+  </header>
+  <main class="admin-shell">
+    <section id="authentication" class="panel auth-panel">
+      <h1>Connexion au tableau de bord</h1>
+      <p>Connectez-vous avec votre compte employé.</p>
+      <form id="auth-form">
+        <label for="staff-email">Adresse e-mail</label>
+        <input id="staff-email" type="email" autocomplete="username">
+        <label for="staff-password">Mot de passe</label>
+        <input id="staff-password" type="password" autocomplete="current-password">
+        <details>
+          <summary>Connexion administrateur historique</summary>
+          <label for="admin-token">Jeton d'accès</label>
+          <input id="admin-token" type="password" autocomplete="off">
+        </details>
+        <button type="submit">Ouvrir le tableau de bord</button>
+      </form>
+    </section>
+    <p id="admin-message" role="status" aria-live="polite"></p>
+    <div id="dashboard" hidden>
+      <section id="orders" class="panel">
+        <div class="panel-heading"><h2>Commandes</h2><button class="refresh" data-load="orders" type="button">Actualiser</button></div>
+        <div id="orders-list" class="record-list"></div>
+      </section>
+      <section id="reservations" class="panel">
+        <div class="panel-heading"><h2>Réservations</h2><button class="refresh" data-load="reservations" type="button">Actualiser</button></div>
+        <div id="reservations-list" class="record-list"></div>
+      </section>
+      <section id="products" class="panel">
+        <div class="panel-heading"><h2>Catalogue produits</h2><button class="refresh" data-load="products" type="button">Actualiser</button></div>
+        <form id="product-form" class="product-form">
+          <input id="product-id" type="hidden">
+          <label for="product-name">Nom</label><input id="product-name" maxlength="120" required>
+          <label for="product-category">Catégorie</label><input id="product-category" maxlength="80" required>
+          <label for="product-price">Prix (FCFA)</label><input id="product-price" type="number" min="1" max="100000000" step="1" required>
+          <label for="product-image">Image (/img/...)</label><input id="product-image" maxlength="255" value="/img/acceuil.png" required>
+          <label class="checkbox-label"><input id="product-active" type="checkbox" checked> Visible dans le menu</label>
+          <div class="form-actions"><button type="submit">Enregistrer le produit</button><button id="product-reset" type="button" class="secondary">Nouveau produit</button></div>
+        </form>
+        <div id="products-list" class="record-list"></div>
+      </section>
+      <section id="messages" class="panel">
+        <div class="panel-heading"><h2>Messages de contact</h2><button class="refresh" data-load="messages" type="button">Actualiser</button></div>
+        <div id="messages-list" class="record-list"></div>
+      </section>
+      <section id="employees" class="panel" hidden>
+        <div class="panel-heading"><h2>Comptes de l'équipe</h2><button class="refresh" data-load="employees" type="button">Actualiser</button></div>
+        <form id="employee-form" class="product-form">
+          <input id="employee-id" type="hidden">
+          <label for="employee-first-name">Prénom</label><input id="employee-first-name" maxlength="80" required>
+          <label for="employee-last-name">Nom</label><input id="employee-last-name" maxlength="80" required>
+          <label for="employee-email">E-mail</label><input id="employee-email" type="email" maxlength="254" required>
+          <label for="employee-phone">Téléphone</label><input id="employee-phone" maxlength="30">
+          <label for="employee-code">Code employé (facultatif)</label><input id="employee-code" maxlength="32">
+          <label for="employee-password">Mot de passe initial</label><input id="employee-password" type="password" minlength="8" autocomplete="new-password">
+          <label for="employee-roles">Rôles</label>
+          <select id="employee-roles" multiple size="6" required aria-describedby="employee-roles-help"></select>
+          <p id="employee-roles-help">Maintenez Ctrl (Windows) ou Commande (Mac) pour sélectionner plusieurs rôles.</p>
+          <div class="form-actions">
+            <button id="employee-submit" type="submit">Créer l'employé</button>
+            <button id="employee-reset" type="button" class="secondary">Nouvel employé</button>
+          </div>
+        </form>
+        <div id="employees-list" class="record-list"></div>
+      </section>
+      <section id="role-permissions" class="panel" hidden>
+        <div class="panel-heading"><h2>Permissions des rôles</h2></div>
+        <label for="role-select">Rôle à configurer</label>
+        <select id="role-select"></select>
+        <div id="role-permissions-list" class="record-list"></div>
+        <button id="save-role-permissions" type="button">Enregistrer les permissions</button>
+      </section>
+    </div>
+  </main>
+  <script src="/front-end/js/admin-dashboard.js"></script>
+</body>
+</html>

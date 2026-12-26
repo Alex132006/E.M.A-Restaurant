@@ -168,7 +168,7 @@ resetForm.addEventListener("submit", async (event) => {
 
         setTimeout(() => {
 
-            window.location.href = "connexion.html";
+            window.location.href = "/front-end/html/connexion/conexion.html";
 
         }, 2500);
 

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consultez votre profil, vos commandes et vos réservations E.M.A Restaurant.">
+  <title>Mon espace | E.M.A Restaurant</title>
+  <link rel="icon" href="/img/logo_ema.png">
+  <link rel="stylesheet" href="/front-end/css/customer-account.css">
+</head>
+<body>
+  <header class="account-header">
+    <a class="brand" href="/index.html">E.M.A <span>RESTAURANT</span></a>
+    <div>
+      <a href="/front-end/html/menu.html">Retour au menu</a>
+      <button id="logout" type="button">Déconnexion</button>
+    </div>
+  </header>
+  <main class="account-shell">
+    <div class="account-heading">
+      <p class="eyebrow">VOTRE ESPACE CLIENT</p>
+      <h1>Bonjour, <span id="customer-name">…</span></h1>
+      <p>Retrouvez vos coordonnées, commandes et demandes de réservation.</p>
+    </div>
+    <p id="account-message" role="status" aria-live="polite"></p>
+    <div class="account-grid">
+      <section class="account-card">
+        <h2>Mes informations</h2>
+        <form id="profile-form">
+          <label for="first-name">Prénom</label>
+          <input id="first-name" name="prenom" autocomplete="given-name" required>
+          <label for="last-name">Nom</label>
+          <input id="last-name" name="nom" autocomplete="family-name" required>
+          <label for="phone">Téléphone</label>
+          <input id="phone" name="telephone" type="tel" autocomplete="tel" required>
+          <label for="account-email">Adresse e-mail</label>
+          <input id="account-email" type="email" disabled>
+          <button type="submit">Enregistrer mon profil</button>
+        </form>
+      </section>
+      <section class="account-card">
+        <h2>Modifier mon mot de passe</h2>
+        <form id="password-form">
+          <label for="current-password">Mot de passe actuel</label>
+          <input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+          <label for="new-password">Nouveau mot de passe</label>
+          <input id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+          <button type="submit">Modifier le mot de passe</button>
+        </form>
+      </section>
+    </div>
+    <section class="account-card">
+      <div class="section-heading"><h2>Mes commandes</h2><a href="/front-end/html/menu.html">Commander à nouveau</a></div>
+      <div id="orders" class="record-list"><p>Chargement des commandes…</p></div>
+    </section>
+    <section class="account-card">
+      <h2>Mes réservations</h2>
+      <div id="reservations" class="record-list"><p>Chargement des réservations…</p></div>
+      <a class="text-link" href="/front-end/html/reservation.html">Faire une réservation</a>
+    </section>
+  </main>
+  <script src="/front-end/js/customer-account.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="File de préparation des commandes E.M.A Restaurant.">
+  <title>Espace cuisine | E.M.A Restaurant</title>
+  <link rel="stylesheet" href="/front-end/css/admin-dashboard.css">
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="/index.html">E.M.A <span>ESPACE CUISINE</span></a>
+    <nav aria-label="Navigation">
+      <a href="/index.html">Site du restaurant</a>
+    </nav>
+    <button id="logout" type="button" hidden>Déconnexion</button>
+  </header>
+  <main class="admin-shell">
+    <section id="authentication" class="panel auth-panel">
+      <h1>Connexion cuisine</h1>
+      <p>Connectez-vous avec votre compte employé autorisé à consulter la file cuisine.</p>
+      <form id="auth-form">
+        <label for="staff-email">Adresse e-mail</label>
+        <input id="staff-email" type="email" autocomplete="username" required>
+        <label for="staff-password">Mot de passe</label>
+        <input id="staff-password" type="password" autocomplete="current-password" required>
+        <button type="submit">Ouvrir l'espace cuisine</button>
+      </form>
+    </section>
+    <p id="admin-message" role="status" aria-live="polite"></p>
+    <section id="kitchen-dashboard" class="panel" hidden>
+      <div class="panel-heading">
+        <div>
+          <h1>File de préparation</h1>
+          <p>Les commandes confirmées apparaissent ici, de la plus ancienne à la plus récente.</p>
+        </div>
+        <button id="refresh" class="refresh" type="button">Actualiser</button>
+      </div>
+      <div id="orders-list" class="record-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/front-end/js/kitchen-dashboard.js"></script>
+</body>
+</html>

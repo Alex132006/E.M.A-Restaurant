@@ -112,7 +112,7 @@ loginForm.addEventListener("submit", async (event) => {
 
         setTimeout(() => {
 
-            window.location.href = "../../index.html";
+            window.location.href = "/front-end/html/espace-client.html";
 
         }, 1500);
 
