@@ -23,7 +23,7 @@ body {
 
     background:
         linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.65)),
-        url("../../img/restaurant.jpg") center/cover no-repeat;
+        url("/img-resto/image05.jpg") center/cover no-repeat;
 
     display: flex;
     flex-direction: column;
@@ -342,6 +342,10 @@ body {
     letter-spacing: 2px;
     color: #aaa;
     margin-top: 40px;
+}
+
+.input-group input {
+    font-size: 16px;
 }
 
 /* RESPONSIVE */

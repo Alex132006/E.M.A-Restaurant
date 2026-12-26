@@ -61,7 +61,7 @@ body {
 .navbar {
     display: flex;
     align-items: center;
-    gap: 330px;
+    gap: clamp(0.75rem, 2vw, 2rem);
 }
 
 .navbar a {
@@ -766,7 +766,7 @@ body {
     }
 
     .navbar {
-        display: none;
+        display: flex;
         position: absolute;
         top: 75px;
         left: 0;
@@ -777,14 +777,29 @@ body {
         align-items: flex-start;
         gap: 20px;
         box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
     }
 
     .navbar.active {
-        display: flex;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition-delay: 0s;
     }
 
     .checkout-hero {
         min-height: 240px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .navbar {
+            transition: none;
+        }
     }
 
     .checkout-section {
@@ -801,6 +816,12 @@ body {
 
     .form-grid {
         grid-template-columns: 1fr;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
     }
 
     .form-group.full-width {

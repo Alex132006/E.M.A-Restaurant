@@ -782,7 +782,7 @@ input::placeholder {
 
         background: var(--white);
 
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: flex-start;
 
@@ -790,14 +790,29 @@ input::placeholder {
         gap: 25px;
 
         box-shadow: 0 10px 20px rgba(0,0,0,.08);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-8px);
+        transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
     }
 
     .navbar.active {
-        display: flex;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition-delay: 0s;
     }
 
     .reservation-hero {
         min-height: 470px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .navbar {
+            transition: none;
+        }
     }
 
     .hero-content h1 {
@@ -832,6 +847,12 @@ input::placeholder {
     .form-row {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+
+    .reservation-form input,
+    .reservation-form select,
+    .reservation-form textarea {
+        font-size: 16px;
     }
 
     .event-content h2 {

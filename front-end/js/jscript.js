@@ -49,12 +49,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const searchInput = document.querySelector(".search-btn");
   const searchButton = document.querySelector(".btn-search");
-  const menuItems = document.querySelectorAll(".menu-item");
 
   function searchProducts() {
     if (!searchInput) return;
 
     const searchValue = searchInput.value.toLowerCase().trim();
+    const menuItems = document.querySelectorAll(".menu-item");
 
     menuItems.forEach((item) => {
       const productName =
@@ -119,45 +119,30 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  document.querySelectorAll(".favorite-btn").forEach((button) => {
+  function updateFavoriteButton(button) {
     const item = button.closest(".menu-item");
-
     if (!item) return;
+    const isFavorite = getFavorites().includes(getProductName(item));
+    button.classList.toggle("active", isFavorite);
+    const icon = button.querySelector("i");
+    icon?.classList.toggle("fas", isFavorite);
+    icon?.classList.toggle("far", !isFavorite);
+  }
 
+  document.querySelectorAll(".favorite-btn").forEach(updateFavoriteButton);
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.(".favorite-btn");
+    if (!button) return;
+    const item = button.closest(".menu-item");
+    if (!item) return;
     const productName = getProductName(item);
-
     const favorites = getFavorites();
-
-    if (favorites.includes(productName)) {
-      button.classList.add("active");
-      button.querySelector("i")?.classList.replace("far", "fas");
-    }
-
-    button.addEventListener("click", () => {
-      let favorites = getFavorites();
-
-      const icon = button.querySelector("i");
-
-      if (favorites.includes(productName)) {
-        favorites = favorites.filter((name) => name !== productName);
-
-        button.classList.remove("active");
-
-        icon?.classList.replace("fas", "far");
-
-        showNotification("Retiré des favoris");
-      } else {
-        favorites.push(productName);
-
-        button.classList.add("active");
-
-        icon?.classList.replace("far", "fas");
-
-        showNotification("Ajouté aux favoris");
-      }
-
-      saveFavorites(favorites);
-    });
+    const isFavorite = favorites.includes(productName);
+    saveFavorites(isFavorite
+      ? favorites.filter((name) => name !== productName)
+      : [...favorites, productName]);
+    updateFavoriteButton(button);
+    showNotification(isFavorite ? "Retiré des favoris" : "Ajouté aux favoris");
   });
 
   // 4. GESTION DU PANIER
@@ -225,14 +210,10 @@ document.addEventListener("DOMContentLoaded", () => {
     showNotification(name + " ajouté au panier !");
   }
 
-  document.querySelectorAll(".add-to-cart-btn").forEach((button) => {
-    button.addEventListener("click", () => {
-      const item = button.closest(".menu-item");
-
-      if (item) {
-        addToCart(item);
-      }
-    });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.(".add-to-cart-btn");
+    const item = button?.closest(".menu-item");
+    if (item) addToCart(item);
   });
 
   // 5. COMPTEUR DU PANIER
@@ -306,9 +287,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".menu-item img").forEach((image) => {
     image.addEventListener("error", () => {
+      if (image.dataset.fallbackApplied) {
+        image.classList.add("image-error");
+        return;
+      }
+
+      const missingSource = image.getAttribute("src");
+      image.dataset.fallbackApplied = "true";
+      image.src = "/img/acceuil.png";
       image.classList.add("image-error");
 
-      console.warn("Image introuvable :", image.getAttribute("src"));
+      console.warn("Image introuvable :", missingSource);
     });
   });
 

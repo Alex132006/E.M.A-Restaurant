@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="front-end/css/style.css">
     <link rel="stylesheet" href="front-end/css/menu.css">
 
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -33,18 +32,19 @@
 
     <header class="header">
 
-        <a href="front-end/html/index.html" class="logo">
+        <a href="/index.html" class="logo">
             <span class="logo-name">E.M.A</span>
             <span class="logo-subtitle">RESTAURANT</span>
         </a>
 
         <nav class="navbar" id="navbar">
 
-            <a href="front-end/html/index.html" class="actie">Accueil</a>
+            <a href="/index.html" class="actie">Accueil</a>
             <a href="front-end/html/apropos.html">Notre histoire</a>
             <a href="front-end/html/menu.html">Notre menu</a>
             <a href="front-end/html/reservation.html">Réservation</a>
             <a href="front-end/html/contact.html">Contact</a>
+            <a href="front-end/html/espace-client.html">Mon espace</a>
 
         </nav>
 
@@ -52,7 +52,7 @@
             Réserver une table
         </a>
 
-        <button class="menu-toggle" id="menu-toggle" aria-label="Ouvrir le menu">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Ouvrir le menu" aria-controls="navbar" aria-expanded="false">
             <i class="fa-solid fa-bars"></i>
         </button>
 
@@ -64,11 +64,8 @@
     <main>
 
         <section class="hero">
-
             <div class="hero-overlay"></div>
-
             <div class="hero-content">
-
                 <span class="hero-label">
                     BIENVENUE CHEZ E.M.A
                 </span>
@@ -261,13 +258,11 @@
 
             <div class="menu-action">
 
-                <a href="menu.html" class="btn btn-dark">
+                <a href="/front-end/html/menu.html" class="btn btn-dark">
                     Explorer toute la carte
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
-
             </div>
-
         </section>
 
 

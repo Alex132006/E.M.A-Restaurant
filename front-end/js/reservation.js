@@ -4,6 +4,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!form) return;
 
+    const menuToggle = document.getElementById("menu-toggle");
+    const navbar = document.getElementById("navbar");
+    if (menuToggle && navbar) {
+        const closeMenu = () => {
+            navbar.classList.remove("active");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Ouvrir le menu");
+            menuToggle.querySelector("i")?.classList.replace("fa-xmark", "fa-bars");
+        };
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.addEventListener("click", () => {
+            const isOpen = navbar.classList.toggle("active");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Fermer le menu" : "Ouvrir le menu");
+            menuToggle.querySelector("i")?.classList.toggle("fa-bars", !isOpen);
+            menuToggle.querySelector("i")?.classList.toggle("fa-xmark", isOpen);
+        });
+        navbar.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeMenu();
+        });
+        document.addEventListener("click", (event) => {
+            if (!menuToggle.contains(event.target) && !navbar.contains(event.target)) closeMenu();
+        });
+    }
+
     const dateInput = document.getElementById("date");
     const heureInput = document.getElementById("heure");
     const personnesInput = document.getElementById("personnes");
@@ -19,8 +46,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     dateInput.min = `${annee}-${mois}-${jour}`;
 
+    fetch("/api/auth/me", { credentials: "same-origin" })
+        .then((response) => response.ok ? response.json() : null)
+        .then((result) => {
+            if (!result?.user) return;
+            if (!nomInput.value) nomInput.value = `${result.user.prenom} ${result.user.nom}`.trim();
+            if (!telephoneInput.value) telephoneInput.value = result.user.telephone;
+            const emailInput = document.getElementById("email");
+            if (!emailInput.value) emailInput.value = result.user.email;
+        })
+        .catch((error) => console.error("Impossible de préremplir les coordonnées du compte :", error));
+
     // Gestion du formulaire
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -68,20 +106,55 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Confirmation des informations
         const nom = nomInput.value.trim();
+        const button = form.querySelector('button[type="submit"]');
+        let idempotencyKey = sessionStorage.getItem("emaReservationRequestKey");
+        if (!idempotencyKey) {
+            idempotencyKey = crypto.randomUUID();
+            sessionStorage.setItem("emaReservationRequestKey", idempotencyKey);
+        }
+        button.disabled = true;
+        button.textContent = "Enregistrement en cours...";
 
-        alert(
-            "Merci " + nom + " !\n\n" +
-            "Votre demande de réservation a été prise en compte sur cette page.\n\n" +
-            "Notre équipe E.M.A devra confirmer votre réservation."
-        );
+        try {
+            const response = await fetch("/api/reservations", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Idempotency-Key": idempotencyKey
+                },
+                body: JSON.stringify({
+                    date: dateInput.value,
+                    heure: heureInput.value,
+                    personnes: personnesInput.value,
+                    occasion: document.getElementById("occasion").value,
+                    message: document.getElementById("message").value.trim(),
+                    client: {
+                        nom,
+                        telephone,
+                        email: document.getElementById("email").value.trim()
+                    }
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || "Impossible d'enregistrer la réservation.");
+            }
 
-        // Réinitialisation du formulaire
-        form.reset();
-
-        // Réappliquer la date minimale
-        dateInput.min = `${annee}-${mois}-${jour}`;
+            alert(
+                `Merci ${nom} ! Votre demande de réservation ${result.reference} a été enregistrée. ` +
+                "Notre équipe E.M.A devra confirmer votre réservation."
+            );
+            sessionStorage.removeItem("emaReservationRequestKey");
+            form.reset();
+            dateInput.min = `${annee}-${mois}-${jour}`;
+        } catch (error) {
+            console.error("Erreur d'enregistrement de la réservation :", error);
+            alert(error.message || "Impossible de contacter le serveur. Réessayez.");
+        } finally {
+            button.disabled = false;
+            button.innerHTML = 'Confirmer ma demande <i class="fa-solid fa-arrow-right"></i>';
+        }
     });
 
 });

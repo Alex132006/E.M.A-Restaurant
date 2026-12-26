@@ -145,7 +145,7 @@ nav {
   justify-content: space-between;
   align-items: center;
   position: relative;
-  top: px;
+  top: 0;
 }
 
 .nav-brand {
@@ -226,7 +226,7 @@ nav {
 .section-header {
   padding: 5px;
   position: relative;
-  left: 10px;
+  left: 0;
 }
 
 .search-btn {
@@ -707,7 +707,7 @@ nav {
   }
 
   .collection-card {
-    min-width: 300px;
+    min-width: min(300px, 100%);
   }
 
   .footer-links {

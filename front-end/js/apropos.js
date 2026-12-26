@@ -1,43 +1,43 @@
-const menuToggle = document.getElementById("menuToggle");
-const menuPanel = document.getElementById("menuPanel");
+const menuToggle = document.getElementById("menu-toggle");
+const menuPanel = document.getElementById("navbar");
 
 if (menuToggle && menuPanel) {
   menuToggle.setAttribute("aria-expanded", "false");
+
+  const closeMenu = () => {
+    menuPanel.classList.remove("active");
+    menuToggle.classList.remove("active");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Ouvrir le menu");
+  };
 
   menuToggle.addEventListener("click", () => {
     const isOpen = menuPanel.classList.toggle("active");
 
     menuToggle.classList.toggle("active", isOpen);
     menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Fermer le menu" : "Ouvrir le menu",
+    );
   });
 
-  // Fermer après un clic sur un lien
   menuPanel.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      menuPanel.classList.remove("active");
-      menuToggle.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
-    });
+    link.addEventListener("click", closeMenu);
   });
 
-  // Fermer en cliquant à l'extérieur
   document.addEventListener("click", (event) => {
     if (
       !menuToggle.contains(event.target) &&
       !menuPanel.contains(event.target)
     ) {
-      menuPanel.classList.remove("active");
-      menuToggle.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
+      closeMenu();
     }
   });
 
-  // Fermer avec Escape
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      menuPanel.classList.remove("active");
-      menuToggle.classList.remove("active");
-      menuToggle.setAttribute("aria-expanded", "false");
+      closeMenu();
     }
   });
 }

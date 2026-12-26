@@ -22,7 +22,6 @@ document.querySelectorAll(".toggle-password").forEach(button => {
 
 });
 
-
 // INSCRIPTION
 
 registerForm.addEventListener("submit", async function(event) {
@@ -110,7 +109,7 @@ registerForm.addEventListener("submit", async function(event) {
         registerForm.reset();
 
         setTimeout(() => {
-            window.location.href = "connexion.html";
+            window.location.href = "/front-end/html/espace-client.html";
         }, 2000);
 
     } catch (error) {

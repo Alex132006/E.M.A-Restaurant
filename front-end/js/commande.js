@@ -1,8 +1,33 @@
 document.addEventListener("DOMContentLoaded", () => {
   const CART_KEY = "emaCart";
-  const ORDER_KEY = "emaPendingOrder";
-
   const form = document.getElementById("checkout-form");
+  const menuToggle = document.getElementById("menu-toggle");
+  const navbar = document.getElementById("navbar");
+
+  if (menuToggle && navbar) {
+    const closeMenu = () => {
+      navbar.classList.remove("active");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Ouvrir le menu");
+      menuToggle.querySelector("i")?.classList.replace("fa-xmark", "fa-bars");
+    };
+
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navbar.classList.toggle("active");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Fermer le menu" : "Ouvrir le menu");
+      menuToggle.querySelector("i")?.classList.toggle("fa-bars", !isOpen);
+      menuToggle.querySelector("i")?.classList.toggle("fa-xmark", isOpen);
+    });
+    navbar.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeMenu();
+    });
+    document.addEventListener("click", (event) => {
+      if (!menuToggle.contains(event.target) && !navbar.contains(event.target)) closeMenu();
+    });
+  }
 
   const itemsContainer = document.getElementById("checkout-items");
   const quantityElement = document.getElementById("order-quantity");
@@ -211,7 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // VALIDATION ET PRÉPARATION DE LA COMMANDE
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const cart = getCart();
@@ -243,10 +268,6 @@ document.addEventListener("DOMContentLoaded", () => {
       alert("Veuillez choisir un mode de réception et de paiement.");
       return;
     }
-
-    const subtotal = cart.reduce((total, item) => {
-      return total + Number(item.price) * Number(item.quantity);
-    }, 0);
 
     // INFORMATIONS DU CLIENT
     const customer = {
@@ -283,39 +304,35 @@ document.addEventListener("DOMContentLoaded", () => {
       commentaire: document.getElementById("commentaire").value.trim(),
     };
 
-    // PRÉPARER LA COMMANDE
-    const order = {
-      reference: "EMA-" + Date.now(),
+    checkoutButton.disabled = true;
+    checkoutButton.textContent = "Enregistrement en cours...";
 
-      date: new Date().toISOString(),
-
-      client: customer,
-
-      produits: cart,
-
-      quantiteTotale: cart.reduce((total, item) => {
-        return total + Number(item.quantity);
-      }, 0),
-
-      sousTotal: subtotal,
-
-      fraisLivraison: null,
-
-      totalProvisoire: subtotal,
-
-      statut: "En attente de confirmation",
-    };
-
-    // SAUVEGARDER LA DEMANDE SUR LE NAVIGATEUR
     try {
-      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      let idempotencyKey = sessionStorage.getItem("emaOrderRequestKey");
+      if (!idempotencyKey) {
+        idempotencyKey = crypto.randomUUID();
+        sessionStorage.setItem("emaOrderRequestKey", idempotencyKey);
+      }
 
-      // Aller vers la page de confirmation
-      window.location.href = "confirmation.html";
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify({ client: customer, produits: cart }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || "Impossible d'enregistrer la commande.");
+
+      sessionStorage.removeItem("emaOrderRequestKey");
+      localStorage.removeItem(CART_KEY);
+      window.location.href = `confirmation.html?reference=${encodeURIComponent(result.reference)}`;
     } catch (error) {
       console.error("Erreur d'enregistrement :", error);
-
-      alert("Impossible de préparer votre commande. Réessayez.");
+      alert(error.message || "Impossible de contacter le serveur. Réessayez.");
+      checkoutButton.disabled = false;
+      checkoutButton.innerHTML = 'Confirmer ma commande <i class="fa-solid fa-arrow-right"></i>';
     }
   });
 
@@ -325,4 +342,15 @@ document.addEventListener("DOMContentLoaded", () => {
   updateReception();
 
   updatePaymentNotice();
+
+  fetch("/api/auth/me", { credentials: "same-origin" })
+    .then((response) => response.ok ? response.json() : null)
+    .then((result) => {
+      if (!result?.user) return;
+      const fullName = `${result.user.prenom} ${result.user.nom}`.trim();
+      if (!document.getElementById("nom").value) document.getElementById("nom").value = fullName;
+      if (!document.getElementById("telephone").value) document.getElementById("telephone").value = result.user.telephone;
+      if (!document.getElementById("email").value) document.getElementById("email").value = result.user.email;
+    })
+    .catch((error) => console.error("Impossible de préremplir les coordonnées du compte :", error));
 });

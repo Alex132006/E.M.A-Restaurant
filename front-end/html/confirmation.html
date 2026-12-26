@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmation de commande | E.M.A Restaurant</title>
+  <link rel="stylesheet" href="/front-end/css/menu.css">
+  <style>
+    body { background: #f5f3ef; color: #262626; font-family: Arial, sans-serif; }
+    main { max-width: 720px; margin: 8vh auto; padding: 24px; }
+    article { background: #fff; border-radius: 12px; padding: 32px; box-shadow: 0 8px 32px #00000012; }
+    h1 { color: #76552c; }
+    li { margin: 12px 0; }
+    #confirmation-message { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <img src="/img/logo_ema.png" alt="E.M.A RESTAURANT" width="110">
+      <h1>Commande enregistrée</h1>
+      <p id="confirmation-message" role="status">Chargement du récapitulatif…</p>
+      <section id="order-summary" hidden>
+        <p>Référence : <strong id="order-reference"></strong></p>
+        <ul id="order-products"></ul>
+        <p>Total provisoire : <strong id="order-total"></strong></p>
+        <p>Réception : <span id="order-reception"></span></p>
+        <p>Statut : <strong id="order-status"></strong></p>
+      </section>
+      <a href="/front-end/html/menu.html">Retour au menu</a>
+    </article>
+  </main>
+  <script src="/front-end/js/confirmation.js"></script>
+</body>
+</html>
