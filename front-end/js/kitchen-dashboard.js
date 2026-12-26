@@ -19,16 +19,34 @@ document.addEventListener("DOMContentLoaded", () => {
       ...options,
       // Le cookie de session employé est HttpOnly : le navigateur l'envoie sans l'exposer au JavaScript.
       credentials: "same-origin",
+      cache: "no-store",
       headers: {
         ...options.headers,
         "Content-Type": "application/json",
       },
     });
-    const result = await response.json();
+    const contentType = response.headers.get("content-type") || "";
+    const text = await response.text();
+    let result = null;
+    if (contentType.includes("application/json")) {
+      try {
+        result = text ? JSON.parse(text) : null;
+      } catch (error) {
+        throw new Error("Le serveur a renvoyé une réponse JSON invalide.");
+      }
+    }
     if (!response.ok) {
-      const error = new Error(result.message || "Erreur lors de la requête.");
+      const error = new Error(
+        result?.message ||
+        (contentType.includes("text/html")
+          ? "Réponse inattendue du serveur. Vérifiez que Node.js est démarré avec la dernière version."
+          : "Erreur lors de la requête."),
+      );
       error.status = response.status;
       throw error;
+    }
+    if (!result || typeof result !== "object") {
+      throw new Error("Le serveur n'a pas renvoyé une réponse JSON valide.");
     }
     return result;
   }

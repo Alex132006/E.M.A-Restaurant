@@ -1147,6 +1147,11 @@ function createApp({ pool, adminToken, publicDirectory }) {
     }
   });
 
+  // Toute route API inconnue doit rester en JSON, jamais renvoyer une page HTML.
+  app.use("/api", (req, res) => {
+    res.status(404).json({ message: "Route API introuvable." });
+  });
+
   app.get("/", (req, res) => res.sendFile(path.join(publicPath, "index.html")));
   for (const directory of ["front-end", "img", "img-resto", "img-acceuil", "img-promo"]) {
     app.use(`/${directory}`, express.static(path.join(publicPath, directory), {
